@@ -1,1 +1,148 @@
-<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>aseel</title></head><body><p>test</p></body></html>
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>أصيل — برج على النيل</title>
+<meta name="description" content="أصيل: سبعة وخمسين وحدة على ضفة النيل. اختار وحدة وشوفها من جوه — صالون، سفرة، غرفة نوم، وتراس على المية." />
+<meta property="og:title" content="أصيل — برج على النيل" />
+<meta property="og:description" content="سبعة وخمسين وحدة على ضفة النيل. اختار وحدة وشوفها من جوه." />
+<meta property="og:type" content="website" />
+<link rel="stylesheet" href="fonts.css" />
+<link rel="stylesheet" href="style.css" />
+</head>
+<body class="is-hero">
+
+<!-- WebGL: البرج والنيل -->
+<canvas id="gl" aria-hidden="true"></canvas>
+
+<!-- الأوضات: صور فوتوريالية بكاميرا بتتحرك مع الاسكرول -->
+<div id="rooms" aria-hidden="true">
+  <div class="room" data-room="entry">
+    <div class="room-img" style="background-image:url('entry.webp')"></div>
+  </div>
+  <div class="room" data-room="living">
+    <div class="room-img" style="background-image:url('living.webp')"></div>
+  </div>
+  <div class="room" data-room="dining">
+    <div class="room-img" style="background-image:url('dining.webp')"></div>
+  </div>
+  <div class="room" data-room="bedroom">
+    <div class="room-img" style="background-image:url('bedroom.webp')"></div>
+  </div>
+  <div class="room" data-room="terrace">
+    <div class="room-img" style="background-image:url('terrace.webp')"></div>
+  </div>
+</div>
+
+<div class="grade" aria-hidden="true"></div>
+<div class="grain" aria-hidden="true"></div>
+<div class="vignette" aria-hidden="true"></div>
+
+<!-- واجهة ثابتة فوق المشهد -->
+<header class="hud hud-top">
+  <div class="brand">
+    <a class="brand-mark" href="#top" aria-label="أصيل">أصيل</a>
+    <span class="brand-sub" id="roomLabel">البرج</span>
+  </div>
+  <nav class="top-nav">
+    <a href="#residences" class="nav-link">الوحدات</a>
+    <a href="#tower" class="nav-link">البرج</a>
+    <a href="#contact" class="nav-link">اتصل بنا</a>
+    <span class="credit-mini">جرّبها</span>
+  </nav>
+</header>
+
+<!-- لابل توضيحي على أول شاشة -->
+<div class="demo-badge" id="demoBadge"><span class="demo-dot"></span>نموذج تصميم — وحدات وأسعار افتراضية</div>
+
+<!-- كارت الوحدة -->
+<aside class="card" id="card" aria-live="polite">
+  <div class="card-head">
+    <span class="card-kicker" id="cardKicker">بنتهاوس</span>
+    <span class="card-dot"></span>
+    <span class="card-state" id="cardState">متاحة</span>
+    <span class="card-dot"></span>
+    <span class="card-note">بيانات توضيحية</span>
+  </div>
+  <p class="card-title" id="cardTitle">أربع غرف نوم، ٤٩٨ م² وتراس ٣٠٠ م²</p>
+  <p class="card-sub" id="cardSub">حجر جيري وبلوط فاتح وكتان</p>
+  <p class="card-price" id="cardPrice">١٨٬٤٠٠٬٠٠٠ ج.م</p>
+</aside>
+
+<!-- أدوات التنقل -->
+<div class="hud hud-bottom">
+  <div class="left-tools">
+    <button class="ghost-btn" id="backBtn" type="button">ارجع للبرج</button>
+    <button class="ghost-btn ghost-btn--icon" id="fsBtn" type="button" aria-label="شاشة كاملة">
+      <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M4 9V4h5M20 15v5h-5M15 4h5v5M9 20H4v-5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>
+      <span>شاشة كاملة</span>
+    </button>
+  </div>
+  <div class="right-tools">
+    <div class="floors" id="floors" role="group" aria-label="اختار وحدة">
+      <button class="floor" type="button" data-res="0"><span>٢٥٠٢</span></button>
+      <button class="floor" type="button" data-res="1"><span>٣١٠١</span></button>
+      <button class="floor is-active" type="button" data-res="2"><span>بنتهاوس</span></button>
+    </div>
+    <div class="chevrons">
+      <button class="chev" id="prevBtn" type="button" aria-label="السابق">
+        <svg viewBox="0 0 24 24" width="22" height="22"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="1.2"/></svg>
+      </button>
+      <button class="chev" id="nextBtn" type="button" aria-label="التالي">
+        <svg viewBox="0 0 24 24" width="22" height="22"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="1.2"/></svg>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- النقطة العايمة بين الأوضات -->
+<div class="hotspots" id="hotspots" aria-hidden="false"></div>
+
+<!-- تلميح الاسكرول -->
+<div class="scroll-hint" id="scrollHint" aria-hidden="true">
+  <span>انزل</span>
+  <i></i>
+</div>
+
+<!-- خط تحت المشهد: يفتح برسالة أخيرة -->
+<div class="story" id="story">
+  <div class="story-inner">
+    <p class="story-line" id="storyLine">سبعة وخمسين وحدة على ضفة النيل، حيث يفتح المدينة على المية.</p>
+    <p class="story-sub">سينما وسبا ومرسى خاص. من ٥٬٠٦٥٬٠٠٠ ج.م.</p>
+  </div>
+</div>
+
+<!-- مساحة الاسكرول -->
+<div id="scroll"></div>
+
+<!-- خاتمة الموقع -->
+<section class="closing" id="contact">
+  <div class="closing-inner">
+    <p class="closing-kicker">أصيل — نموذج تصميم من جرّبها بالعربي</p>
+    <h2 class="closing-title">تعالى تشوفها من جوه.</h2>
+    <p class="closing-lead">ده نموذج لموقع برج عقاري بالعربي: برج على النيل، وحدات وأسعار افتراضية للعرض بس — مفيش وحدات للبيع ولا مشروع حقيقي.</p>
+    <div class="closing-actions">
+      <a class="btn-solid" href="https://wa.me/201274316731" target="_blank" rel="noopener">عايز موقع زي ده؟ كلمنا</a>
+      <a class="btn-ghost" href="#top">ارجع للبرج</a>
+    </div>
+    <div class="closing-grid">
+      <div><span>الوحدات</span><b>٥٧ وحدة</b></div>
+      <div><span>الأدوار</span><b>٣٢ دور</b></div>
+      <div><span>التسليم</span><b>٢٠٢٧</b></div>
+      <div><span>المرسى</span><b>خاص</b></div>
+    </div>
+    <footer class="site-footer">
+      <span class="footer-brand">أصيل</span>
+      <span class="footer-credit">تصميم وتنفيذ <b>جرّبها بالعربي</b></span>
+      <span class="footer-note">نموذج تصميم — الوحدات والأسعار افتراضية</span>
+    </footer>
+  </div>
+</section>
+
+<!-- مساحة الاسكرول -->
+<script src="gsap.min.js"></script>
+<script src="lenis.min.js"></script>
+<script type="module" src="app.js"></script>
+</body>
+</html>
